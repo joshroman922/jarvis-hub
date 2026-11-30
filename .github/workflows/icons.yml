@@ -1,0 +1,26 @@
+name: decode-icons
+# push_files via the connector can only write text, so the app icons are stored as base64
+# in icons-src/ and decoded to real PNGs here.
+on:
+  push:
+    branches: [main]
+    paths: ['icons-src/**', '.github/workflows/icons.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode PNG icons
+        run: |
+          base64 -d icons-src/icon-180.png.b64 > icon-180.png
+          base64 -d icons-src/icon-512.png.b64 > icon-512.png
+          file icon-180.png icon-512.png || true
+      - name: Commit icons
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add icon-180.png icon-512.png
+          git diff --cached --quiet || (git commit -m "Decode app icons to PNG" && git push)
